@@ -21,6 +21,13 @@ CHK
   --name attest \
   --paths . \
   --additional-hooks-dir packaging/hooks \
+  --exclude-module PySide6 \
+  --exclude-module shiboken6 \
+  --exclude-module PyQt5 \
+  --exclude-module PyQt6 \
+  --exclude-module matplotlib \
+  --collect-submodules scripts \
+  --collect-submodules src \
   --collect-all rapidocr_onnxruntime \
   --collect-all pypdfium2 \
   --add-data "config:config" \

@@ -147,7 +147,7 @@ def cmd_status(args):
             todo.append(r["stage"])
     print("")
     if todo:
-        print("下一步：et %s" % todo[0] + ("（还有 %d 个阶段）" % (len(todo) - 1) if len(todo) > 1 else ""))
+        print("下一步：attest %s" % todo[0] + ("（还有 %d 个阶段）" % (len(todo) - 1) if len(todo) > 1 else ""))
     else:
         print("全部阶段都是最新的。")
     return 0

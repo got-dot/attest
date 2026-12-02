@@ -36,6 +36,10 @@ publish:
 	bash scripts/publish.sh
 	cd ../_publish/attest && git branch -M main && git push origin main
 
+# 私有仓示例在 publish/examples/raw；公开仓导出后是 examples/raw
+EXAMPLES ?= $(if $(wildcard examples/raw),examples/raw,publish/examples/raw)
+DEMO_OUT ?= $(if $(wildcard examples/raw),out/doc_text,out/_demo/doc_text)
+
 demo:
-	./attest docs --in examples/raw
+	./attest docs --in $(EXAMPLES) --out $(DEMO_OUT)
 	./attest status

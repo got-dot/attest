@@ -38,7 +38,7 @@ def test_status_suggests_next_stage(monkeypatch, capsys):
     ])
     cli.main(["status"])
     out = capsys.readouterr().out
-    assert "下一步：et docs" in out
+    assert "下一步：attest docs" in out
 
 
 def test_docs_passes_defaults(monkeypatch):
