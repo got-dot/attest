@@ -44,7 +44,6 @@ PURPOSE = [
     ("src.video", "视频转写 / 抽帧"),
     ("src.text", "文字稿 / 文档提取"),
     ("src.image", "图片/图表提取"),
-    ("src.xls", "交易记录 xls 解析"),
     ("src.consume", "downstream 合并消费"),
     ("src.clean", "downstream 清洗"),
 ]

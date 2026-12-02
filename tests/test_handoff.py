@@ -12,12 +12,12 @@ sys.path.insert(0, str(ROOT))
 
 from src.core.schema import Item  # noqa: E402
 
-HANDOFF = ROOT / "out" / "handoff"
+handoff_dir = ROOT / "out" / "handoff"
 FILES = ["items_rules_v1.jsonl", "items_noise.jsonl", "items_image_ocr.jsonl"]
 
 
 def rows(name):
-    p = HANDOFF / name
+    p = handoff_dir / name
     if not p.exists():
         pytest.skip("缺少 %s（先跑 scripts.export_handoff）" % p)
     out = []

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """文档分类：读 out/doc_text/<source>/*.json → LLM 分段 → _classified/。
 
-用法：python -m scripts.classify_docs --in out/doc_text/01_Robin课程 [--workers 3]
+用法：python -m scripts.classify_docs --in out/doc_text/<源> [--workers 3]
 """
 import argparse
 import json

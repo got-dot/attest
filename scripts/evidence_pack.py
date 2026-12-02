@@ -60,7 +60,7 @@ def main():
 
     total = sum(len(v) for v in by_topic.values())
     md = ["# 证据层：规则候选（未复核）", "",
-          "> 这一层只是“课程里这么说过”，**不是**已验证规则；进下游前必须过复核 + 回测两层。", "",
+          "> 这一层只是“课程里这么说过”，**不是**已验证规则；进下游前必须过复核与下游验证两层。", "",
           "| 主题 | 候选条数 |", "|---|---:|"]
     for t, v in sorted(by_topic.items(), key=lambda kv: -len(kv[1])):
         md.append("| %s | %d |" % (t, len(v)))

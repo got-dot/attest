@@ -19,7 +19,7 @@ class Source(BaseModel):
     file: str
     locator: Locator = Field(default_factory=Locator)
     time: Optional[str] = None
-    # 来源通道，如 video:09 / doc:05_QQ群corpus / doctxt:01_Robin课程。
+    # 来源通道，如 video:09 / doc:group_chats / doctxt:示例课程。
     # 下游按它分桶（09 与 18 不能混），可选字段，向后兼容。
     channel: Optional[str] = None
 

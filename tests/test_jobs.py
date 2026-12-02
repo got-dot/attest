@@ -10,8 +10,8 @@ from scripts import jobs  # noqa: E402
 
 
 def test_arg_parses_quoted_and_plain():
-    cmd = 'python -m scripts.doc_extract --src "raw/01_Robin课程" --out out/doc_text'
-    assert jobs._arg(cmd, "src") == "raw/01_Robin课程"
+    cmd = 'python -m scripts.doc_extract --src "raw/示例课程" --out out/doc_text'
+    assert jobs._arg(cmd, "src") == "raw/示例课程"
     assert jobs._arg(cmd, "out") == "out/doc_text"
     assert jobs._arg(cmd, "missing") is None
 

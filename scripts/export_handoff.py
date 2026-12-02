@@ -151,8 +151,8 @@ def main():
         "- 视频来源：`locator.video + seconds`；文档：`page/slide/chunk_id`。\n\n"
         "## 使用建议\n\n"
         "1. 只用 `quote_in_source=true` + `confidence=high` 的条目做规则书；\n"
-        "2. `quote_not_found` 与 `items_noise` 不进 EA；\n"
-        "3. 复核层通过后才交回测。\n" % (n, noise, ocr_lines),
+        "2. `quote_not_found` 与 `items_noise` 不进下游；\n"
+        "3. 复核层通过后才交给下游使用。\n" % (n, noise, ocr_lines),
         encoding="utf-8")
     print("rules", n, "noise", noise, "ocr", ocr_lines)
 

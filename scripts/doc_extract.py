@@ -265,7 +265,7 @@ def pdf_pages(p, ocr=True, ocr_max=0, dpi=150, workers=1, engine_opts=None, adap
 
 
 def doc_via_pdf_ocr(p, ocr_max=0, dpi=150, workers=1, engine_opts=None, adaptive=False):
-    """纯图片的 doc（如 T教画线.doc）：转 PDF 后逐页 OCR。"""
+    """纯图片的 doc（如纯图片文档）：转 PDF 后逐页 OCR。"""
     tmp = tempfile.mkdtemp(prefix="dococr_")
     try:
         pdf = convert_one(p, tmp, ".pdf")

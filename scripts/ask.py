@@ -8,8 +8,8 @@
 - 同一出处只保留一条，避免把同一个说法塞 5 遍。
 
 用法：
-  python -m scripts.ask "移动止损在什么情况下做"
-  python -m scripts.ask "银行线" --k 6 --json
+  python -m scripts.ask "某个关键词"
+  python -m scripts.ask "关键词" --k 6 --json
   python -m scripts.ask "PB 信号强弱" --llm          # 需要 DEEPSEEK_API_KEY
 """
 import argparse

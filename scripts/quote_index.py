@@ -2,11 +2,11 @@
 """引文索引：把 asr_sv / doc_text 的分段灌进 SQLite FTS5（trigram），给"这条规则到底出在哪"一个可查询的答案。
 
 为什么用 trigram：FTS5 默认分词器不切中文，整句会变成一个 token；trigram 才能做中文子串检索。
-代价：查询短语必须 >= 3 个字符，更短的（如"止损"）走 LIKE 回退。
+代价：查询短语必须 >= 3 个字符，更短的（如"浇水"）走 LIKE 回退。
 
 用法：
   python -m scripts.quote_index --build                 # 建 out/index/quotes.db
-  python -m scripts.quote_index --search "移动止损"       # 查出处
+  python -m scripts.quote_index --search "关键词"       # 查出处
   python -m scripts.quote_index --bench 200              # 用现有规则量召回率
   python -m scripts.quote_index --bench 0 --all          # 全量对账
 """

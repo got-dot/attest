@@ -124,8 +124,7 @@ attest 是"作证、举证"。这个名字是刻意的：别的工具在**抽取
 
 ```bash
 EXTRACT_PROFILE=generic ./attest docs --in raw    # 通用主题（默认）
-EXTRACT_PROFILE=trading ./attest docs             # 仓库自带的交易领域示例
-EXTRACT_PROFILE=mydomain ./attest docs            # 用 config/mydomain.json
+EXTRACT_PROFILE=mydomain ./attest docs            # 自建配置（./attest init 生成）
 ```
 
 不想手写 JSON 的话，直接 `./attest init` 交互式生成。最小配置只需要写 `topics`：

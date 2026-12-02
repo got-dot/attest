@@ -83,7 +83,7 @@ def main():
         if n:
             print("%-12s %5d 条  %s" % ("交接", n, name))
     if total:
-        print("\n合计交接 %d 条；下一步看 HANDOFF.md 的人工复核清单。" % total)
+        print("\n合计交接 %d 条；下一步跑 attest review 过人工复核。" % total)
 
 
 if __name__ == "__main__":

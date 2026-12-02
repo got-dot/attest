@@ -12,7 +12,8 @@ from pathlib import Path
 from src.core.paths import app_root as _app_root  # noqa: E402
 ROOT = _app_root()
 NUM = re.compile(r"\d+(?:\.\d+)?%?")
-TERMS = ("支点", "银行线", "PB", "评分", "止损", "资金管理", "仓位", "交易记录", "心理", "周期")
+from src.core import profile  # noqa: E402
+TERMS = profile.course_keywords() or ("规则", "条件", "步骤", "数字")
 CN = {"零": "0", "一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
       "六": "6", "七": "7", "八": "8", "九": "9"}
 

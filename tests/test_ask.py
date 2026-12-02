@@ -10,22 +10,22 @@ from scripts import ask  # noqa: E402
 
 
 def test_terms_strips_question_words():
-    ts = ask.terms("移动止损在什么情况下做")
-    assert "移动止损" in ts
+    ts = ask.terms("浇水量在什么情况下做")
+    assert "浇水量" in ts
     assert all(len(t) >= 3 for t in ts)
 
 
 def test_terms_falls_back_for_short_query():
-    assert ask.terms("银行线") == ["银行线"]
-    assert ask.terms("止损") == ["止损"] or ask.terms("止损") == []
+    assert ask.terms("土壤湿度") == ["土壤湿度"]
+    assert ask.terms("浇水") == ["浇水"] or ask.terms("浇水") == []
 
 
 def test_pack_text_numbers_evidence():
     rows = [{"source": "video:18", "file": "第09课", "label": "41:30-42:00",
-             "text": "移动止损只在反向PB时做", "score": 0.9}]
-    out = ask.pack_text("移动止损", rows)
+             "text": "浇水量只在连续三天时做", "score": 0.9}]
+    out = ask.pack_text("浇水量", rows)
     assert "[1] video:18 / 第09课 / 41:30-42:00" in out
-    assert "移动止损只在反向PB时做" in out
+    assert "浇水量只在连续三天时做" in out
     assert "## 问题" in out
 
 
@@ -33,12 +33,12 @@ def test_retrieve_merges_and_dedups(monkeypatch):
     from scripts import quote_index as qi
 
     hits = [
-        {"source": "video:18", "file": "a", "label": "0-1", "text": "移动止损只在反向PB时做"},
-        {"source": "video:18", "file": "a", "label": "0-1", "text": "移动止损只在反向PB时做"},
-        {"source": "video:09", "file": "b", "label": "2-3", "text": "移动止损要看天图"},
+        {"source": "video:18", "file": "a", "label": "0-1", "text": "浇水量只在连续三天时做"},
+        {"source": "video:18", "file": "a", "label": "0-1", "text": "浇水量只在连续三天时做"},
+        {"source": "video:09", "file": "b", "label": "2-3", "text": "浇水量要看天图"},
     ]
     monkeypatch.setattr(qi, "search", lambda term, limit=5: hits)
-    rows = ask.retrieve("移动止损在什么情况下做", k=5)
+    rows = ask.retrieve("浇水量在什么情况下做", k=5)
     assert len(rows) == 2
     assert all("source" in r and "text" in r for r in rows)
 
