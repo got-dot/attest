@@ -12,7 +12,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 LOCK_DIR = ROOT / "out" / ".lock"
 
 

@@ -9,7 +9,8 @@ from collections import defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 P = re.compile(r"[\s，。？！、；：,.;:!?（）()\[\]【】\"'·…—\-]+")
 NEG = ("不", "无", "没", "别", "勿", "禁止", "避免")
 

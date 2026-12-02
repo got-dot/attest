@@ -31,7 +31,8 @@ try:
 except Exception:
     pass
 
-ROOT = Path(__file__).resolve().parents[1]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 EVID = ROOT / "out" / "evidence"
 REVIEW = ROOT / "out" / "review"
 DECISIONS = REVIEW / "decisions.jsonl"

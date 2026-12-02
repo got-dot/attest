@@ -14,7 +14,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 IS_WIN = os.name == "nt"
 NO_WINDOW = 0x08000000 if IS_WIN else 0
 

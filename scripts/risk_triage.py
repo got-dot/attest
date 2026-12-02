@@ -9,7 +9,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 NUM = re.compile(r"\d+(?:\.\d+)?%?")
 TERMS = ("支点", "银行线", "PB", "评分", "止损", "资金管理", "仓位", "交易记录", "心理", "周期")
 CN = {"零": "0", "一": "1", "二": "2", "三": "3", "四": "4", "五": "5",

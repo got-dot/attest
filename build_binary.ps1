@@ -1,8 +1,8 @@
 # 打一个可双击的单文件程序（Windows）。
 # 用法：powershell -ExecutionPolicy Bypass -File build_binary.ps1
-# 产物：dist\et.exe（单文件）。模型不打包，首次运行自动下载。
+# 产物：dist\attest.exe（单文件）。模型不打包，首次运行自动下载。
 $ErrorActionPreference = "Stop"
-Set-Location (Split-Path $PSScriptRoot -Parent)
+Set-Location $PSScriptRoot
 
 $py = ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { $py = "python" }
@@ -11,10 +11,11 @@ if (-not (Test-Path $py)) { $py = "python" }
 
 & $py -m PyInstaller `
   --onefile `
-  --name et `
+  --name attest `
   --paths . `
   --collect-all rapidocr_onnxruntime `
   --collect-all pypdfium2 `
+  --add-data "config;config" `
   --hidden-import scripts.cli `
   --hidden-import scripts.doc_extract `
   --hidden-import scripts.ocr_engine `
@@ -26,5 +27,5 @@ if (-not (Test-Path $py)) { $py = "python" }
   --noconfirm `
   scripts\cli.py
 
-Write-Host "打包完成：dist\et.exe"
-Get-Item dist\et.exe -ErrorAction SilentlyContinue | Select-Object Length
+Write-Host "打包完成：dist\attest.exe"
+Get-Item dist\attest.exe -ErrorAction SilentlyContinue | Select-Object Length

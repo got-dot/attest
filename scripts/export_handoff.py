@@ -8,7 +8,8 @@ from pathlib import Path
 
 from src.core.schema import Content, Item, Locator, Source, Validator
 
-ROOT = Path(__file__).resolve().parents[1]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 NOISE = re.compile(r"(.)\1{3,}|列车|两只老虎|啦啦|歌曲|歌词")
 
 

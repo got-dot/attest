@@ -22,7 +22,8 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
+from src.core.paths import app_root as _app_root  # noqa: E402
+HERE = _app_root()
 OCR_CACHE = HERE / "out" / ".cache" / "ocr"
 PLAN_FILE = HERE / "out" / ".cache" / "ocr_plan.json"
 

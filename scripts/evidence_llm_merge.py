@@ -20,7 +20,8 @@ try:
 except Exception:
     pass
 
-ROOT = Path(__file__).resolve().parents[1]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 
 SYSTEM = """你是交易课程规则的整理员。用户给你一批规则（编号 + 文本），
 请判断哪些规则表达的是**同一意思**，可以合并成一条。

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # 打一个可双击的单文件程序（Linux/macOS 用本脚本；Windows 用 build_binary.ps1）。
-# 产物：dist/et（单文件）。模型不打包，首次运行自动下载到 .cache/models。
+# 产物：dist/attest（单文件）。模型不打包，首次运行自动下载到 .cache/models。
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")"
 
 PY="${PYTHON:-.venv-linux/bin/python}"
 [ -x "$PY" ] || PY=python3
@@ -11,10 +11,11 @@ PY="${PYTHON:-.venv-linux/bin/python}"
 
 "$PY" -m PyInstaller \
   --onefile \
-  --name et \
+  --name attest \
   --paths . \
   --collect-all rapidocr_onnxruntime \
   --collect-all pypdfium2 \
+  --add-data "config:config" \
   --hidden-import scripts.cli \
   --hidden-import scripts.doc_extract \
   --hidden-import scripts.ocr_engine \
@@ -26,5 +27,5 @@ PY="${PYTHON:-.venv-linux/bin/python}"
   --noconfirm \
   scripts/cli.py
 
-echo "打包完成：dist/et"
-ls -lh dist/et 2>/dev/null || true
+echo "打包完成：dist/attest"
+ls -lh dist/attest 2>/dev/null || true

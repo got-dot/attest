@@ -9,7 +9,8 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 # 自己读一次项目根 .env：profile 可能被单独导入，不能指望调用方先加载
 for _envf in (ROOT / ".env",):
     try:

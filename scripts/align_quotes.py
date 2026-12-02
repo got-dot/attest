@@ -18,7 +18,8 @@ try:
 except Exception:
     pass
 
-ROOT = Path(__file__).resolve().parents[1]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 P = re.compile(r"[\s，。？！、；：,.;:!?（）()\[\]【】\"'·…—\-]+")
 
 SYSTEM = """你是逐字校对员。用户给你一条规则，以及原文候选片段。

@@ -14,7 +14,8 @@ import numpy as np
 
 from src.core import proc
 
-ROOT = Path(__file__).resolve().parents[2]
+from src.core.paths import app_root as _app_root  # noqa: E402
+ROOT = _app_root()
 MODEL = ROOT / ".cache" / "models" / "sensevoice" / "model.int8.onnx"
 TOKENS = ROOT / ".cache" / "models" / "sensevoice" / "tokens.txt"
 SR = 16000
