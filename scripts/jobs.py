@@ -42,10 +42,6 @@ PURPOSE = [
     ("scripts.selftune", "OCR 自调优"),
     ("scripts.doc_extract", "文档提取（含扫描件 OCR）"),
     ("src.video", "视频转写 / 抽帧"),
-    ("src.text", "文字稿 / 文档提取"),
-    ("src.image", "图片/图表提取"),
-    ("src.consume", "downstream 合并消费"),
-    ("src.clean", "downstream 清洗"),
 ]
 
 
@@ -254,7 +250,7 @@ def main():
         return
     print("任务面板  %s" % data["generated"])
     if not data["jobs"]:
-        print("（没有正在运行的 attest / downstream 任务）")
+        print("（没有正在运行的 attest 任务）")
         return
     for j in data["jobs"]:
         prog = j["progress"]

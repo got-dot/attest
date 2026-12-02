@@ -117,7 +117,7 @@ def render(data, selected=0, paused=False, interval=1.0):
 
     if not data["jobs"]:
         lines.append("")
-        lines.append(DIM + "  没有正在运行的 attest / downstream 任务" + RESET)
+        lines.append(DIM + "  没有正在运行的 attest 任务" + RESET)
         lines.append(DIM + "  提示：跑任务时用 -m scripts.xxx，本面板按进程 + 工作目录识别" + RESET)
         return lines
 

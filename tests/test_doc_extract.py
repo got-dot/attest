@@ -36,10 +36,10 @@ def test_q_quotes_spaces():
 
 def test_source_of_finds_raw_ancestor(tmp_path):
     raw = tmp_path / "raw"
-    f = raw / "group_chats" / "a.doc"
+    f = raw / "群聊记录" / "a.doc"
     f.parent.mkdir(parents=True)
     f.write_text("x")
-    assert de.source_of(f, [raw]) == "group_chats"
+    assert de.source_of(f, [raw]) == "群聊记录"
 
 
 def test_source_of_falls_back_to_bases(tmp_path):

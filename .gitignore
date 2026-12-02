@@ -27,3 +27,8 @@ dumps/
 *.spec
 build/
 dist/
+
+# 私有：不进版本库
+publish/leak_terms.txt
+publish/sanitize_private.txt
+config/local*.json
