@@ -12,6 +12,14 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 
 & $py -m pip install -q pyinstaller
 
+# 自动收集全部子模块（避免新增脚本后打包版缺命令）
+$hidden = @()
+Get-ChildItem scripts\*.py | ForEach-Object { $hidden += @("--hidden-import", "scripts.$($_.BaseName)") }
+Get-ChildItem src -Recurse -Filter *.py | Where-Object { $_.Name -ne '__init__.py' } | ForEach-Object {
+  $rel = $_.FullName.Substring((Get-Location).Path.Length + 1).Replace('\', '.').Replace('.py', '')
+  $hidden += @("--hidden-import", $rel)
+}
+
 & $py -m PyInstaller `
   --onefile `
   --name attest `
@@ -27,12 +35,7 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
   --collect-all docx `
   --collect-all pptx `
   --collect-all shapely `
-  --hidden-import scripts.cli `
-  --hidden-import scripts.doc_extract `
-  --hidden-import scripts.ocr_engine `
-  --hidden-import scripts.ask `
-  --hidden-import scripts.review `
-  --hidden-import scripts.panel `
+  @hidden `
   --exclude-module tests `
   --exclude-module pytest `
   --noconfirm `

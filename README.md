@@ -49,7 +49,8 @@ cd attest
 # powershell -File bootstrap.ps1     # Windows
 
 ./attest doctor                      # 环境自检：依赖 / ffmpeg / soffice / 密钥
-./attest docs --in examples/raw      # 用自带的合成样例跑一遍（无需模型）
+./attest docs --in examples/raw      # 跑自带的三套合成样例（无需模型）
+#   01_demo：纯文本笔记   02_contract：扫描件 PDF（走 OCR）   03_meeting：会议记录
 ```
 
 ### 问一句，拿到带出处的证据

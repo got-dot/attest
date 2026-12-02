@@ -31,15 +31,8 @@ CHK
   --collect-all docx \
   --collect-all pptx \
   --collect-all shapely \
-  --hidden-import scripts.cli \
-  --hidden-import scripts.doc_extract \
-  --hidden-import scripts.ocr_engine \
-  --hidden-import scripts.ask \
-  --hidden-import scripts.review \
-  --hidden-import scripts.panel \
-  --exclude-module tests \
-  --exclude-module pytest \
-  --noconfirm \
+  $(for f in scripts/*.py; do printf -- '--hidden-import %s ' "scripts.$(basename "$f" .py)"; done) \
+  $(for f in src/*.py src/*/*.py; do [ -f "$f" ] || continue; case "$f" in *__init__*) continue;; esac; printf -- '--hidden-import %s ' "$(echo "$f" | sed 's#/#.#g; s#\.py$##')"; done) \
   scripts/cli.py
 
 echo "打包完成：dist/attest"
