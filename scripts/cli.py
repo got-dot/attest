@@ -379,4 +379,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    if getattr(sys, "frozen", False):
+        import multiprocessing
+        multiprocessing.freeze_support()   # 单文件版必须：否则子进程会重跑主程序
     sys.exit(main())

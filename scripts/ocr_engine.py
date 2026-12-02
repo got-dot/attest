@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 from src.core.paths import app_root as _app_root  # noqa: E402
@@ -205,10 +206,19 @@ def _run_wave(pdf, pages, dpi, workers, engine_opts, escalate):
         chunks[i % workers].append(n)
     jobs = [(pdf, c, dpi, engine_opts, escalate) for c in chunks if c]
     out = {}
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        for part in ex.map(_worker, jobs):
-            out.update(dict(part))
-    return out
+    try:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            for part in ex.map(_worker, jobs):
+                out.update(dict(part))
+        return out
+    except (BrokenProcessPool, OSError):
+        # 打包成单文件时，子进程环境可能不可用：退回串行，宁可慢也别失败
+        if workers <= 1:
+            raise
+        print("[warn] 多进程不可用，改用串行 OCR（会慢一些）")
+        for job in jobs:
+            out.update(dict(_worker(job)))
+        return out
 
 
 def ocr_pages(pdf, page_numbers, dpi=150, workers=1, engine_opts=None, adaptive=False,
