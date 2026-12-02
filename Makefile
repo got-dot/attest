@@ -3,7 +3,7 @@
 PY ?= .venv-linux/bin/python
 RAW ?= ../../raw
 
-.PHONY: plan docs asr evidence handoff test status panel publish
+.PHONY: plan docs asr evidence handoff test status panel publish demo
 
 plan:
 	$(PY) -m scripts.freshness plan
@@ -35,3 +35,7 @@ panel:
 publish:
 	bash scripts/publish.sh
 	cd ../_publish/attest && git branch -M main && git push origin main
+
+demo:
+	./attest docs --in examples/raw
+	./attest status

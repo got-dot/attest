@@ -38,8 +38,8 @@ Get-ChildItem scripts\*.py | ForEach-Object {
   $pyArgs += @("--hidden-import", "scripts.$($_.BaseName)")
 }
 Get-ChildItem src -Recurse -Filter *.py | Where-Object { $_.Name -ne "__init__.py" } | ForEach-Object {
-  $rel = $_.FullName.Substring((Get-Location).Path.Length + 1) -replace "\\", "." -replace "\.py$", ""
-  $pyArgs += @("--hidden-import", $rel)
+  $rel = (Resolve-Path -Relative $_.FullName) -replace "^\.\\", "" -replace "\\", "." -replace "\.py$", ""
+  if ($rel) { $pyArgs += @("--hidden-import", $rel) }
 }
 $pyArgs += "scripts\cli.py"
 
