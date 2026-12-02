@@ -1,74 +1,128 @@
-# attest
+# 📜 attest
 
 > 把课程素材（视频、课件、扫描件、群聊记录）变成**可逐字举证的规则台账**。
+> 每条结论都带：原文引文 · 出处（页码 / 时间戳 / 字符偏移）· 复核状态。
 
-每条结论都带三样东西：**原文引文**、**出处**（页码 / 时间戳 / 字符偏移）、**复核状态**。
-下游工具（指标、扫描器、回测）可以据此判断"这句话是课里说的，还是模型转述的"。
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+[![Stars](https://img.shields.io/github/stars/got-dot/attest?style=social)](https://github.com/got-dot/attest/stargazers)
+[![Forks](https://img.shields.io/github/forks/got-dot/attest?style=social)](https://github.com/got-dot/attest/network/members)
 
+<p align="center"><img src="https://raw.githubusercontent.com/got-dot/attest/main/docs/demo.png" alt="Attest Demo" width="600"></p>
+
+---
+
+## 它是什么
+
+大多数"和文档对话"的工具，给你的是**没法核的答案**。attest 反过来做：先把原文变成可检索、可定位、可复核的证据，再让下游（人或程序）去用。
+
+- **🔍 溯源优先** — 每条记录都存「来源文件 + 定位信息 + 逐字文本」，不存"看起来像引用"的字符串。
+- **📊 两个诚实的指标** — `verbatim_rate`（逐字命中比例）和 `locatable_rate`（逐字或高覆盖比例）**分开报**，不用一个"准确率"把差距盖住。
+- **📝 复核是一等公民** — 按风险排队（数字对不上 → 无原文 → 疑似转述），一条条过，决策写回台账。
+- **🤖 默认离线** — ASR、OCR、检索都在本地跑；LLM 只用于分类 / 判同 / 对齐，且可选。
+
+## 数据流
+
+```mermaid
+flowchart LR
+    A[素材<br/>视频 / 课件 / 扫描件 / 群聊] --> B[转写 · 提取 · OCR]
+    B --> C[分类]
+    C --> D[证据层<br/>判同 · 回填原文]
+    D --> E[交接层<br/>Item JSONL]
+    E --> F[下游工具<br/>规则书 · 检索 · 回放]
+    D -.-> G[复核台账<br/>a / x / e]
+    G -.-> E
 ```
-素材 ──► 转写 / 提取 / OCR ──► 分类 ──► 证据层 ──► 交接层
-         (ASR、LibreOffice、OCR)   (LLM)     (判同、回填原文)   (Item JSONL)
-```
-
-## 它和"和文档对话"有什么不同
-
-- **溯源优先**：每条记录都存来源文件 + 定位信息 + 逐字文本，不存"看起来像引用"的字符串。
-- **两个诚实的指标**：`verbatim_rate`（规则逐字出现在原文里的比例）和 `locatable_rate`（逐字或覆盖率 ≥0.8 的比例）分开报，不用一个"准确率"把差距盖住。
-- **复核是一等公民**：`attest review` 按风险排队（数字对不上 → 无原文 → 疑似转述），一条条过，决策写台账。
-- **默认离线**：ASR、OCR、检索都本地跑；LLM 只用于分类 / 判同 / 对齐，可选。
 
 ## 快速开始
 
 ```bash
-git clone https://github.com/got-dot/attest && cd attest
-./bootstrap.sh                    # Linux / WSL / macOS
-# powershell -File bootstrap.ps1  # Windows
+git clone https://github.com/got-dot/attest.git
+cd attest
 
-cp .env.example .env              # 仅 LLM 步骤需要
-./attest status                   # 一屏：进度、哪些阶段过期、下一步
-./attest doctor                   # 环境自检
-./attest docs --in examples/raw   # 用自带的合成样例跑一遍
+./bootstrap.sh                       # Linux / WSL / macOS
+# powershell -File bootstrap.ps1     # Windows
+
+./attest doctor                      # 环境自检：依赖 / ffmpeg / soffice / 密钥
+./attest docs --in examples/raw      # 用自带的合成样例跑一遍（无需模型）
 ```
 
-## 命令
-
-`attest status | doctor | docs | asr | evidence | handoff | index | ask | review | test | panel`
-
-- 每个子命令都有默认值，多余参数透传给底层模块；
-- `et` 是兼容别名，等价于 `attest`。
-
-常用：
+### 问一句，拿到带出处的证据
 
 ```bash
-./attest ask "移动止损在什么情况下做"   # 检索证据，拼成带编号的上下文包裹
-./attest ask "银行线" --json            # 给程序用
-./attest review                         # 逐条复核（a 通过 / x 不成立 / e 待补 / s 跳过）
-./attest review --gold 100              # 把前 100 条决策导出成金标
+./attest ask "什么时候该浇水"
 ```
+
+输出（示例来自仓库自带的合成语料）：
+
+```text
+## 问题
+什么时候该浇水
+
+## 证据（按相关度）
+
+[1] doc:demo / lesson_01 / c1
+    先看土壤干湿，再决定浇不浇，不按固定天数。
+
+[2] doc:demo / lesson_02 / c1
+    每次记录至少包含：日期、天气、浇水量、观察到的变化、当时的判断。
+```
+
+- 每条证据都带**编号 + 出处**，可以顺着翻回原文；
+- 默认**不调模型**，纯检索、免费、可复现；加 `--llm` 才会基于这些证据作答；
+- 加 `--json` 给程序用。
+
+## 核心特性
+
+| | 特性 | 说明 |
+|---|---|---|
+| 🔍 | **溯源优先** | 来源文件、页码 / 时间戳 / 字符偏移、逐字文本，一个不少 |
+| 📊 | **诚实指标** | `verbatim_rate` 与 `locatable_rate` 分开报，差距透明 |
+| 📝 | **复核优先** | `attest review` 按风险排队逐条过，决策可导出为金标 |
+| 🤖 | **离线优先** | OCR / ASR / 检索全本地；只有分类、判同、对齐会用到 LLM |
+| 🛠️ | **易于扩展** | 领域主题、术语表、噪音词都在 `config/*.json`，改配置不改代码 |
+| 📦 | **单文件可分发** | `build_binary.sh` / `.ps1` 打成单文件程序，模型不打包 |
+
+## 为什么叫 attest？
+
+attest 是"作证、举证"。这个名字是刻意的：别的工具在**抽取**，attest 在**举证**。
+
+> 传统做法：把文档切块 → 塞进模型 → 得到一个流畅但无法追溯的答案。
+>
+> attest 的做法：把原文切成**可定位的段** → 产出带出处的规则 → 让人逐条复核 → 只有复核过的才进下游。
+
+具体差异：
+
+- **不存"看起来像引用"的字符串**，而是存真实定位（第 12 页第 3 段 / 00:31–00:36 / 字符 1024–1088）；
+- **不用单一准确率**，而是分开报"逐字命中"和"可定位"，让平滑的假象无处藏身；
+- **复核不是事后补丁**，而是流水线里的正式一环，有排队、有决策、有金标。
 
 ## 配置
 
-| 变量 | 默认 | 用途 |
-|---|---|---|
+| 变量 | 默认值 | 用途 |
+|------|--------|------|
 | `EXTRACT_RAW` | `../raw` | 素材根目录 |
-| `EXTRACT_SOFFICE` | 自动 | `.doc`/`.ppt` 转换用的 soffice |
-| `EXTRACT_SSH_HOST` | 无 | 把 LibreOffice 放到远端跑 |
+| `DEEPSEEK_API_KEY` | 无 | 仅分类 / 判同 / 对齐需要 |
+| `EXTRACT_PROFILE` | `generic` | 领域主题配置（见下） |
 | `EXTRACT_OCR_PRESET` | `lecture` | `book`（200dpi）或 `lecture`（150dpi） |
 | `EXTRACT_OCR_WORKERS` | `auto` | 页面级 OCR 进程数 |
-| `EXTRACT_OCR_ADAPTIVE` | `auto` | 按 CPU/内存实时调并发 |
-| `DEEPSEEK_API_KEY` | 无 | 仅分类 / 判同 / 对齐需要 |
+| `EXTRACT_OCR_ADAPTIVE` | `auto` | 按 CPU / 内存实时调并发 |
+| `EXTRACT_SOFFICE` | 自动 | `.doc` / `.ppt` 转换用的 soffice |
+| `EXTRACT_SSH_HOST` | 无 | 把 LibreOffice 放到远端执行 |
+
+> 密钥只从环境变量或 `.env` 读取；`.env` 已在 `.gitignore` 中。
 
 ## 换成你自己的领域
 
-主题列表、术语纠错表、噪音关键词都在 `config/*.json` 里，不在代码里：
+主题列表、术语纠错表、噪音关键词都在 `config/*.json`：
 
 ```bash
-EXTRACT_PROFILE=generic ./attest docs --in raw      # 通用主题（默认）
-EXTRACT_PROFILE=trading ./attest docs               # 仓库自带的交易领域示例
-EXTRACT_PROFILE=mydomain ./attest docs              # 用 config/mydomain.json
+EXTRACT_PROFILE=generic ./attest docs --in raw    # 通用主题（默认）
+EXTRACT_PROFILE=trading ./attest docs             # 仓库自带的交易领域示例
+EXTRACT_PROFILE=mydomain ./attest docs            # 用 config/mydomain.json
 ```
 
-最少只写 `topics`，其余字段可省略：
+最小配置只需要写 `topics`：
 
 ```json
 {
@@ -76,54 +130,77 @@ EXTRACT_PROFILE=mydomain ./attest docs              # 用 config/mydomain.json
   "topics": ["概念", "流程", "案例", "其他"],
   "glossary": [["错词", "对词"]],
   "course_keywords": ["关键词"],
-  "skip_patterns": ["README"],
-  "prompt_role": "课程整理助手",
-  "noise_topic": "其他"
+  "prompt_role": "课程整理助手"
 }
 ```
 
-`categories` 换成什么，分类提示词就跟着变；`glossary` 用于转写纠错；`skip_patterns` 控制哪些文件不分类。
-
-## GPU（可选）
-
-默认全 CPU 跑。有显卡时 OCR 会快很多（扫描件里它占总耗时 ~96%）：
+## 命令一览
 
 ```bash
-pip install -r requirements-gpu.txt     # CUDA（NVIDIA）或 DirectML（Windows 任意 DX12 显卡）
-./attest doctor                          # 看检测到的 provider
-./attest docs --ocr-device cuda --print-config
+./attest status                  # 一屏：进度、哪些阶段过期、下一步
+./attest doctor                  # 环境自检
+./attest docs                    # 文档提取（默认 raw → out/doc_text）
+./attest asr                     # 视频转写
+./attest evidence                # 证据层：合并 → 打包 → 核对 → 回填
+./attest handoff                 # 导出交接层（带 _meta.json 血缘）
+./attest index                   # 重建检索索引（SQLite FTS5）
+./attest ask "关键词"             # 检索证据并拼成带编号的包裹
+./attest review                  # 逐条复核（TUI）
+./attest panel                   # 任务面板（TUI）
+./attest test                    # 跑测试
 ```
 
-`--ocr-device` 支持 `auto | cpu | cuda | dml`；`auto` 选可用的，没卡就回落 CPU。
+所有子命令都有默认值；多写的参数会原样透传给底层模块。
 
-## 打单文件程序
+## 参与贡献
 
-```bash
-./build_binary.sh                     # Linux/macOS -> dist/attest
-powershell -File build_binary.ps1     # Windows -> dist/attest.exe
-```
+欢迎任何形式的参与：提 issue、补测试、加领域配置、改文档都算。
 
-模型**不打包**：首次运行下载到 `.cache/models`，所以体积是 150–250MB，而不是把每个模型都塞进去。
+1. **Fork 本仓库**
+2. **创建特性分支**
 
-## 目录
+   ```bash
+   git checkout -b feature/AmazingFeature
+   ```
 
-```
-src/core/       Item schema、LLM 客户端、校验、原子写、血缘
-src/video/      ASR + 抽帧            src/text/   旧版文字管线
-scripts/        各阶段脚本 + attest CLI
-tests/          90 项测试（纯函数 + 夹具）
-examples/       合成样例语料，可离线冒烟
-```
+3. **提交更改并推送，然后提交 Pull Request**
 
-## 数据约定
+   ```bash
+   ./bootstrap.sh && ./attest test    # 提交前请确保测试通过
+   git commit -m "feat: 你的改动"
+   git push origin feature/AmazingFeature
+   ```
 
-- 交接层是 JSONL，每行一个 `Item`：`item_id / kind / source{file,locator,channel} / content{raw_quote}`；
-- `source.channel` 标明来源通道，如 `video:09`、`doc:05_QQ群corpus`；
-- `out/`、`raw/`、`archive/` 一律不入库：本工具不附带任何课程素材。
+写代码前建议先看 `src/core/schema.py`（数据契约）和 `scripts/cli.py`（命令入口）。数据格式的改动请先开 issue 讨论。
 
-## 许可
+## Roadmap
 
-MIT。重活都由宽松许可的原生库完成：PDFium（`pypdfium2`，BSD/Apache）、
-ONNX Runtime（MIT）、RapidOCR（Apache-2.0）、sherpa-onnx（Apache-2.0）、faster-whisper（MIT）。
+- [ ] 支持更多 OCR 引擎（PaddleOCR / Tesseract 可选后端）
+- [ ] 视频：更多容器格式与说话人分离
+- [ ] 复核工作台的批量操作与统计导出
+- [ ] 把检索索引做成可替换后端（当前为 SQLite FTS5）
+- [ ] 词级时间戳对齐，让视频引文精确到秒内
+- [ ] 打包产物上架 Release（Linux / Windows 预编译）
 
-English: see [README.en.md](./README.en.md).
+> 注：核心定位是「可举证的 CLI 工具」，Web UI 属于社区可选的独立方向，不作为主干。
+
+## 项目状态
+
+早期可用版本（v0.1）：流水线已跑通、产物可复现，但**数据契约仍可能调整**。
+生产使用前请先跑 `./attest doctor` 与 `./attest test`。
+
+## 许可证
+
+[MIT](./LICENSE) —— 可自由使用、修改、分发，保留版权声明即可。
+
+本项目站在这些优秀开源库的肩膀上：
+
+| 依赖 | 许可证 | 用途 |
+|---|---|---|
+| [PDFium](https://github.com/pypdfium2-team/pypdfium2) (`pypdfium2`) | BSD / Apache-2.0 | PDF 文本与页面渲染 |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT | 推理运行时 |
+| [RapidOCR](https://github.com/RapidAI/RapidOCR) | Apache-2.0 | 本地文字识别 |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Apache-2.0 | SenseVoice 语音转写 |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT | Whisper 回退通道 |
+
+English documentation: [README.en.md](./README.en.md)
