@@ -4,11 +4,13 @@
 > 每条结论都带：原文引文 · 出处（页码 / 时间戳 / 字符偏移）· 复核状态。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![Stars](https://img.shields.io/github/stars/got-dot/attest?style=social)](https://github.com/got-dot/attest/stargazers)
 [![Forks](https://img.shields.io/github/forks/got-dot/attest?style=social)](https://github.com/got-dot/attest/network/members)
 
-<p align="center"><img src="https://raw.githubusercontent.com/got-dot/attest/main/docs/demo.png" alt="Attest Demo" width="600"></p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/got-dot/attest/main/docs/demo.gif" alt="Attest Demo" width="600">
+</p>
 
 ---
 
@@ -24,14 +26,17 @@
 ## 数据流
 
 ```mermaid
-flowchart LR
-    A[素材<br/>视频 / 课件 / 扫描件 / 群聊] --> B[转写 · 提取 · OCR]
-    B --> C[分类]
-    C --> D[证据层<br/>判同 · 回填原文]
-    D --> E[交接层<br/>Item JSONL]
-    E --> F[下游工具<br/>规则书 · 检索 · 回放]
-    D -.-> G[复核台账<br/>a / x / e]
-    G -.-> E
+graph LR
+    A[素材: 视频/课件/扫描件/群聊] --> B(转写/提取/OCR)
+    B --> C{LLM 分类/判同}
+    C --> D[证据层: 合并/核对/回填]
+    D --> E[交接层: JSONL + _meta.json]
+    E --> F[下游: 检索/复核/指标]
+    
+    style A fill:#e1f5fe,stroke:#01579b
+    style B fill:#fff9c4,stroke:#fbc02d
+    style D fill:#e8f5e9,stroke:#2e7d32
+    style E fill:#f3e5f5,stroke:#7b1fa2
 ```
 
 ## 快速开始
@@ -135,7 +140,9 @@ EXTRACT_PROFILE=mydomain ./attest docs            # 用 config/mydomain.json
 }
 ```
 
-## 命令一览
+<details open>
+<summary><strong>📋 命令一览</strong></summary>
+
 
 ```bash
 ./attest status                  # 一屏：进度、哪些阶段过期、下一步
@@ -153,6 +160,8 @@ EXTRACT_PROFILE=mydomain ./attest docs            # 用 config/mydomain.json
 ```
 
 所有子命令都有默认值；多写的参数会原样透传给底层模块。
+
+</details>
 
 ## 参与贡献
 
@@ -206,3 +215,5 @@ EXTRACT_PROFILE=mydomain ./attest docs            # 用 config/mydomain.json
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT | Whisper 回退通道 |
 
 English documentation: [README.en.md](./README.en.md)
+
+<!-- 演示图由脚本渲染（docs/demo.gif）；如需替换为实际录屏，直接覆盖该文件即可。 -->
