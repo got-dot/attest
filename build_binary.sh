@@ -8,7 +8,7 @@ PY="${PYTHON:-.venv-linux/bin/python}"
 [ -x "$PY" ] || PY=python3
 
 "$PY" - <<'CHK'
-import importlib, sys
+import importlib.util, sys
 missing = [m for m in ("pypdfium2", "pydantic", "onnxruntime", "rapidocr_onnxruntime", "docx", "pptx", "requests") if not importlib.util.find_spec(m)]
 if missing:
     sys.exit("缺少依赖：%s。先跑 pip install -r requirements.txt" % ", ".join(missing))

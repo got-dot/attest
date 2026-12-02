@@ -45,6 +45,17 @@ def _py():
 
 
 def _run(mod, *args, env_extra=None):
+    """跑一个子模块。打包后没有 python 可执行文件，改成同进程调用 main()。"""
+    if getattr(sys, "frozen", False):
+        import importlib
+        old_argv = sys.argv
+        sys.argv = [mod] + list(args)
+        try:
+            m = importlib.import_module(mod)
+            rc = m.main() if hasattr(m, "main") else 0
+            return int(rc or 0)
+        finally:
+            sys.argv = old_argv
     env = os.environ.copy()
     env.setdefault("PYTHONIOENCODING", "utf-8")
     if env_extra:

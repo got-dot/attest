@@ -7,7 +7,7 @@ Set-Location $PSScriptRoot
 $py = ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { $py = "python" }
 
-& $py -c "import importlib,sys; m=[x for x in ('pypdfium2','pydantic','onnxruntime','rapidocr_onnxruntime','docx','pptx','requests') if not importlib.util.find_spec(x)]; sys.exit('缺少依赖: '+', '.join(m)+'。先跑 pip install -r requirements.txt') if m else None"
+& $py -c "import importlib.util,sys; m=[x for x in ('pypdfium2','pydantic','onnxruntime','rapidocr_onnxruntime','docx','pptx','requests') if not importlib.util.find_spec(x)]; sys.exit('缺少依赖: '+', '.join(m)+'。先跑 pip install -r requirements.txt') if m else None"
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 & $py -m pip install -q pyinstaller
