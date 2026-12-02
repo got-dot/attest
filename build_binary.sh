@@ -13,6 +13,7 @@ PY="${PYTHON:-.venv-linux/bin/python}"
   --onefile \
   --name attest \
   --paths . \
+  --additional-hooks-dir packaging/hooks \
   --collect-all rapidocr_onnxruntime \
   --collect-all pypdfium2 \
   --add-data "config:config" \
@@ -22,6 +23,7 @@ PY="${PYTHON:-.venv-linux/bin/python}"
   --collect-all rapidocr_onnxruntime \
   --collect-all docx \
   --collect-all pptx \
+  --collect-all shapely \
   --hidden-import scripts.cli \
   --hidden-import scripts.doc_extract \
   --hidden-import scripts.ocr_engine \
