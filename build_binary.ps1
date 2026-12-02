@@ -16,6 +16,12 @@ if (-not (Test-Path $py)) { $py = "python" }
   --collect-all rapidocr_onnxruntime `
   --collect-all pypdfium2 `
   --add-data "config;config" `
+  --collect-all pydantic `
+  --collect-all pydantic_core `
+  --collect-all onnxruntime `
+  --collect-all rapidocr_onnxruntime `
+  --collect-all docx `
+  --collect-all pptx `
   --hidden-import scripts.cli `
   --hidden-import scripts.doc_extract `
   --hidden-import scripts.ocr_engine `

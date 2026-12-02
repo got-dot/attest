@@ -497,7 +497,7 @@ def main():
     print("完成：新增 %d，跳过 %d，失败 %d，用时 %.1fs" % (
         stats["ok"], stats["skip"], stats["fail"], dt))
     if failures:
-        print("失败清单：%s（重跑：et docs --only-failed）" % fail_log)
+        print("失败清单：%s（重跑：attest docs --only-failed）" % fail_log)
     print(json.dumps(stats, ensure_ascii=False))
 
 

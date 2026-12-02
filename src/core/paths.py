@@ -27,3 +27,14 @@ def resource_root():
         if base:
             return Path(base)
     return app_root()
+
+
+
+def raw_root():
+    """素材根目录：EXTRACT_RAW > 源码模式 项目父目录/raw > 打包模式 exe 目录/raw。"""
+    env = os.getenv("EXTRACT_RAW")
+    if env:
+        return Path(env).expanduser()
+    if getattr(sys, "frozen", False):
+        return app_root() / "raw"
+    return app_root().parents[1] / "raw"

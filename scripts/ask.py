@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""et ask：把"问题"变成"证据包裹"，可选让 LLM 基于包裹作答。
+"""attest ask：把"问题"变成"证据包裹"，可选让 LLM 基于包裹作答。
 
 设计要点：
 - 默认不调 LLM，只做检索 + 拼装（确定性、免费、可复现）；
@@ -138,7 +138,7 @@ def main():
         return 0 if rows else 2
 
     if not rows:
-        print("没有找到相关证据。换个说法，或先跑 ./et index 重建索引。")
+        print("没有找到相关证据。换个说法，或先跑 attest index 重建索引。")
         return 2
 
     print(pack_text(query, rows))

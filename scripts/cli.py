@@ -34,7 +34,8 @@ from src.core.paths import app_root as _app_root  # noqa: E402
 ROOT = _app_root()
 sys.path.insert(0, str(ROOT))
 
-RAW = Path(os.getenv("EXTRACT_RAW") or (ROOT.parents[1] / "raw")).expanduser()
+from src.core.paths import raw_root as _raw_root  # noqa: E402
+RAW = _raw_root()
 
 OK, BAD, WARN = "✅", "❌", "⚠️ "
 
@@ -223,11 +224,11 @@ def cmd_doctor(args):
         if qi.DB.exists():
             age = time.time() - qi.DB.stat().st_mtime
             if age > 86400 * 7:
-                warn("引文索引一周没重建（et index）")
+                warn("引文索引一周没重建（attest index）")
             else:
                 ok("引文索引存在")
         else:
-            warn("还没有引文索引（et index）")
+            warn("还没有引文索引（attest index）")
     except Exception:
         pass
 

@@ -26,7 +26,8 @@ ROOT = _app_root()
 def pick_sample_pdf(explicit=None):
     if explicit:
         return Path(explicit)
-    raw = ROOT.parent / "raw"
+    from src.core.paths import raw_root as _raw_root  # noqa: E402
+    raw = _raw_root()
     cands = []
     for base in (raw, Path.home() / "raw"):
         if base.exists():

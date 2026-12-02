@@ -143,7 +143,7 @@ def main():
 
     from scripts import quote_index as qi
     if not qi.DB.exists():
-        print("没有引文索引，先跑：./et index")
+        print("没有引文索引，先跑：attest index")
         return 2
 
     rows = [json.loads(l) for l in Path(args.inp).read_text(encoding="utf-8").splitlines() if l.strip()]
