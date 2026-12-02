@@ -45,7 +45,7 @@ def hhmmss(sec):
 
 
 def iter_segments():
-    """产出 (source, file, label, text)。source 命名与 evidence 层一致：video:09 / doc:05_QQ群corpus。"""
+    """产出 (source, file, label, text)。source 命名与 evidence 层一致：video:09 / doc:group_chats。"""
     for base, prefix in ((ROOT / "out" / "asr_sv", "video"), (ROOT / "out" / "doc_text", "doc"),
                          (ROOT / "out" / "doc_text_txt", "doctxt")):
         if not base.is_dir():

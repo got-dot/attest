@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """发布前泄露检查：扫指定目录，命中禁用词就失败。
 
+规则分两层：
+- 通用规则（本文件）：家目录、邮箱、旧项目名、内部治理文档名；
+- 私有规则（publish/leak_terms.txt，只在私有仓存在）：人名、课程名、领域术语。
+
 用法：python -m scripts.leak_check [目录]
-默认扫 ../_publish/attest（即发布产物）。
 """
 import argparse
 import re
@@ -14,30 +17,36 @@ try:
 except Exception:
     pass
 
-# 每条：(正则, 说明)。注意 got-dot 是公开的 GitHub 账号，不能误伤，所以只禁 gotdot。
-DENY = [
-    (r"gotdot", "本机用户名"),
+ROOT = Path(__file__).resolve().parents[1]
+TERMS_FILE = ROOT / "publish" / "leak_terms.txt"
+
+GENERIC = [
     (r"/home/user[a-z0-9_-]+", "绝对家目录"),
-    (r"[A-Z]:\\\\AI_Workspace", "旧工作区路径"),
+    (r"[A-Za-z]:\\\\AI_Workspace", "旧工作区路径"),
     (r"AI_Workspace", "旧工作区路径"),
-    (r"常辉", "私有课程/人名"),
-    (r"[Rr]obin", "私有课程/人名"),
-    (r"罗宾|罗bin", "私有课程/人名"),
-    (r"随风|THT|沙沙|峰底", "私有课程/人名"),
-    (r"T教", "私有模块"),
-    (r"skype", "私有素材名"),
-    (r"银行线|支点|PB信号|资金管理", "私有领域术语"),
-    (r"止损|止盈|平仓|移动止损", "私有领域术语"),
-    (r"MT4|mt4|\bEA\b", "私有下游术语"),
-    (r"回测|扫描器|交易", "私有下游术语"),
-    (r"01_Robin课程|02_常辉课程|05_QQ群corpus|06_工具与说明", "私有素材目录"),
+    (r"[A-Za-z0-9._%+-]+@(?!example\.)[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "真实邮箱"),
     (r"extract-tools", "旧项目名"),
-    (r"AGENTS\.md|HANDOFF|MORNING|PITFALLS|CONTRACT\.md|BLUEPRINT|COST\.md", "内部治理文档"),
+    (r"AGENTS\.md|MORNING\.md|PITFALLS\.md|CONTRACT\.md|BLUEPRINT\.md|COST\.md", "内部治理文档"),
 ]
+
+
+def load_terms():
+    """读私有禁用词；公开仓里没有这个文件，就只用通用规则。"""
+    if not TERMS_FILE.exists():
+        return []
+    out = []
+    for line in TERMS_FILE.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        word, _, why = line.partition("|")
+        if word:
+            out.append((re.escape(word), why or "私有词"))
+    return out
+
 
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", "node_modules", ".venv", ".venv-linux"}
 SKIP_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".onnx", ".zip", ".exe", ".pyc", ".db"}
-# 这些文件里允许出现公开账号名
 ALLOW_LINE = re.compile(r"github\.com/got-dot|raw\.githubusercontent\.com/got-dot|img\.shields\.io/github/(stars|forks)/got-dot")
 
 
@@ -45,19 +54,18 @@ def main():
     ap = argparse.ArgumentParser(description="发布产物泄露检查")
     ap.add_argument("root", nargs="?", default="")
     args = ap.parse_args()
-    root = Path(args.root).expanduser() if args.root else Path(__file__).resolve().parents[1] / ".." / "_publish" / "attest"
+    root = Path(args.root).expanduser() if args.root else ROOT / ".." / "_publish" / "attest"
     root = root.resolve()
     if not root.is_dir():
         print("目录不存在：%s" % root)
         return 2
 
+    deny = GENERIC + load_terms()
     hits = []
     for p in root.rglob("*"):
         if not p.is_file() or any(part in SKIP_DIRS for part in p.parts):
             continue
-        if p.name == "leak_check.py":
-            continue
-        if p.suffix.lower() in SKIP_EXT:
+        if p.suffix.lower() in SKIP_EXT or p.name == "leak_check.py":
             continue
         try:
             text = p.read_text(encoding="utf-8", errors="ignore")
@@ -66,13 +74,13 @@ def main():
         for i, line in enumerate(text.splitlines(), 1):
             if ALLOW_LINE.search(line):
                 continue
-            for pat, why in DENY:
+            for pat, why in deny:
                 if re.search(pat, line):
                     hits.append((str(p.relative_to(root)), i, why, line.strip()[:110]))
                     break
 
     if not hits:
-        print("干净：%d 个文件无命中" % len(list(root.rglob("*"))))
+        print("干净：%d 个文件无命中（规则 %d 条）" % (len(list(root.rglob("*"))), len(deny)))
         return 0
     print("发现 %d 处疑似未脱敏：" % len(hits))
     for f, i, why, line in hits[:80]:
