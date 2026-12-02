@@ -1,0 +1,22 @@
+{
+  "name": "generic",
+  "description": "通用课程/讲座：不绑定任何行业词汇",
+  "topics": [
+    "概念",
+    "方法/步骤",
+    "流程/规则",
+    "案例",
+    "工具/平台",
+    "风险/注意",
+    "复盘/评估",
+    "其他"
+  ],
+  "glossary": [],
+  "course_keywords": [],
+  "skip_patterns": [
+    "README",
+    "目录"
+  ],
+  "prompt_role": "课程内容整理助手",
+  "noise_topic": "其他"
+}

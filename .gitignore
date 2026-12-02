@@ -1,0 +1,24 @@
+# 通用
+node_modules/
+dist/
+build/
+.venv*/
+venv/
+__pycache__/
+*.pyc
+
+# 密钥
+.env
+.env.*
+*.pem
+*.key
+
+# 运行产物（大文件，不入库）
+out/
+archive/
+.cache/
+*.tmp
+
+# 逆向（本项目用不到，保留模板习惯）
+samples/
+dumps/

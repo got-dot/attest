@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# attest —— 证据提取与举证工具（Linux/WSL/macOS）。et 是兼容别名。
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+PY=".venv-linux/bin/python"
+[ -x "$PY" ] || PY="python3"
+exec "$PY" -m scripts.cli "$@"

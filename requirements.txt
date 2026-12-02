@@ -1,0 +1,18 @@
+# 运行环境：Python 3.12（Windows venv 见 pyvenv.cfg；Linux 同版本可跑，但 .doc/.ppt 需 Word/PowerPoint 或 LibreOffice）
+# 版本按 2026-12-02 实测 venv 冻结
+requests==2.34.2
+pydantic==2.14.2
+python-dotenv==1.2.4
+faster-whisper==1.2.1
+av==12.3.0
+onnxruntime==1.31.1
+numpy==2.5.4
+sherpa-onnx==2.0.1
+xlrd==2.0.2
+rapidocr-onnxruntime==1.4.4
+pillow==13.0.0
+python-docx==1.2.0
+python-pptx==1.0.2
+# .doc / .ppt 走 OLE 自动化，只有 Windows 需要
+pywin32==312; sys_platform == "win32"
+pypdfium2==5.15.2

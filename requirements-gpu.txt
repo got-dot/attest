@@ -1,0 +1,9 @@
+# GPU 可选依赖：装了它才能用 --device cuda / --device dml。
+# 用法：pip install -r requirements-gpu.txt
+#
+# 说明：
+# - CUDA：需要 NVIDIA 驱动 + 对应 CUDA 版本；onnxruntime-gpu 会替代 CPU 版。
+# - Windows 无 NVIDIA 也可用 DirectML（任何 DX12 显卡）。
+# - 只影响 OCR 推理；ASR 走 sherpa-onnx / ctranslate2，另有各自 GPU 版。
+-r requirements.txt
+onnxruntime-gpu>=1.31
