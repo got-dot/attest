@@ -20,3 +20,12 @@ Write-Host ""
 Write-Host "完成。用这个解释器："
 Write-Host "  $py -m src.status"
 Write-Host "  $py -m pytest"
+
+Write-Host ""
+Write-Host "== 机器情况 =="
+$cores = [Environment]::ProcessorCount
+$mem = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
+$gpu = (Get-CimInstance Win32_VideoController | Select-Object -First 1 -ExpandProperty Name)
+Write-Host "  CPU $cores 核 / 内存 $mem GB / GPU: $gpu"
+if ($cores -ge 8) { Write-Host "  建议：--ocr-workers auto；扫描件多时用 --ocr-preset book" }
+else { Write-Host "  建议：--ocr-workers 2；扫描件先用 --ocr-preset lecture（150dpi）省时间" }

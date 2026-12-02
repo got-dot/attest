@@ -175,6 +175,42 @@ def stats():
     return {"queue": len(q), "decided": len(done), "by_decision": by}
 
 
+def _seg_con():
+    global _CON
+    try:
+        return _CON
+    except NameError:
+        pass
+    import sqlite3
+    db = ROOT / "out" / "index" / "quotes.db"
+    if not db.exists():
+        _CON = None
+        return None
+    _CON = sqlite3.connect(str(db))
+    _CON.text_factory = str
+    return _CON
+
+
+def context(item, n=1):
+    """取同文件里目标分段前后的原文，给人判断用（不给结论）。"""
+    con = _seg_con()
+    if not con or not item.get("label"):
+        return {"prev": [], "next": []}
+    try:
+        rows = con.execute(
+            "SELECT label, text FROM seg WHERE source=? AND file=? ORDER BY rowid",
+            (item.get("source") or "", item.get("file") or ""),
+        ).fetchall()
+    except Exception:
+        return {"prev": [], "next": []}
+    for i, (label, _text) in enumerate(rows):
+        if label == item["label"]:
+            prev = [r[1] for r in rows[max(0, i - n):i]]
+            nxt = [r[1] for r in rows[i + 1:i + 1 + n]]
+            return {"prev": prev, "next": nxt}
+    return {"prev": [], "next": []}
+
+
 def render(item, idx, total, cols):
     lines = []
     head = "%s复核%s  第 %d/%d 条" % (BOLD, RESET, idx, total)
@@ -200,8 +236,18 @@ def render(item, idx, total, cols):
     else:
         lines.append("  " + RED + "（没有找到逐字出处，大概率是转述）" + RESET)
         lines.append(DIM + "  来源：%s/%s" % (item["source"], item["file"]) + RESET)
+    ctx = context(item)
+    if ctx["prev"] or ctx["next"]:
+        lines.append("")
+        lines.append(DIM + "原文上下文（前后各一段，不加判断）" + RESET)
+        for s_ in ctx["prev"]:
+            for l in wrap(DIM + "↑ " + RESET + DIM + s_ + RESET, cols - 2, 2):
+                lines.append("  " + l)
+        for s_ in ctx["next"]:
+            for l in wrap(DIM + "↓ " + RESET + DIM + s_ + RESET, cols - 2, 2):
+                lines.append("  " + l)
     lines.append("")
-    lines.append(DIM + "a 通过   x 不成立   e 待补原文   s 跳过   u 撤销上一条   q 退出" + RESET)
+    lines.append(DIM + "a 通过   x 不成立   e 待补原文   s 跳过   A 跳过同类   u 撤销上一条   q 退出" + RESET)
     return lines
 
 
@@ -262,6 +308,18 @@ def run_tui():
                 record(item, k)
                 idx += 1
                 continue
+            if k == "A":
+                same = [x for x in queue[idx:] if x["flag"] == item["flag"]]
+                if len(same) > 1:
+                    sys.stdout.write(CLEAR + "跳过同类【%s】共 %d 条？(y/N) " % (item["flag"] or "普通", len(same)))
+                    sys.stdout.flush()
+                    if _read_key(5.0) in ("y", "Y"):
+                        for x in same:
+                            record(x, "s")
+                        queue = [x for x in queue if x["flag"] != item["flag"]]
+                        total = len(queue)
+                        idx = min(max(0, total - 1), idx)
+                continue
             if k in ("j", "J", " "):
                 idx += 1
                 continue
@@ -290,6 +348,11 @@ def show_once(queue=None):
     print("  出处：%s/%s %s" % (item["source"], item["file"], item["label"] or ""))
     print("  引文：%s" % ((item["span"] or "（无逐字出处）")[:120]))
     print("  覆盖：%s%s" % (item["coverage"], "（逐字）" if item["verbatim"] else ""))
+    ctx = context(item)
+    for s_ in ctx["prev"]:
+        print("  ↑ %s" % s_[:100])
+    for s_ in ctx["next"]:
+        print("  ↓ %s" % s_[:100])
     return 0
 
 

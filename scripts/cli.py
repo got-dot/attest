@@ -11,6 +11,7 @@ attest handoff         # 导出交接层
 attest index           # 重建引文索引（FTS5）
 attest ask "移动止损" # 检索证据并拼成 LLM 可用的上下文包裹（--llm 才调模型）
 attest subtitle --in <视频> # 导出字幕（SRT / VTT），复用已有转写
+attest init            # 交互式生成领域配置（config/<name>.json）
 attest review          # 逐条复核（TUI）：疑似转述/数字不符
 attest panel           # 任务面板（TUI）
 attest test            # 跑测试
@@ -328,6 +329,10 @@ def cmd_review(args):
     return _run("scripts.review", *_passthrough(args))
 
 
+def cmd_init(args):
+    return _run("scripts.init_config", *args)
+
+
 def cmd_subtitle(args):
     return _run("scripts.subtitle", *args)
 
@@ -348,6 +353,7 @@ COMMANDS = {
     "ask": cmd_ask,
     "review": cmd_review,
     "subtitle": cmd_subtitle,
+    "init": cmd_init,
     "test": cmd_test,
 }
 

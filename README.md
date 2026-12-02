@@ -128,7 +128,7 @@ EXTRACT_PROFILE=trading ./attest docs             # 仓库自带的交易领域�
 EXTRACT_PROFILE=mydomain ./attest docs            # 用 config/mydomain.json
 ```
 
-最小配置只需要写 `topics`：
+不想手写 JSON 的话，直接 `./attest init` 交互式生成。最小配置只需要写 `topics`：
 
 ```json
 {
@@ -153,8 +153,9 @@ EXTRACT_PROFILE=mydomain ./attest docs            # 用 config/mydomain.json
 ./attest handoff                 # 导出交接层（带 _meta.json 血缘）
 ./attest index                   # 重建检索索引（SQLite FTS5）
 ./attest ask "关键词"             # 检索证据并拼成带编号的包裹
+./attest init                    # 交互式生成领域配置（config/<name>.json）
 ./attest subtitle --in <视频>     # 顺便导出字幕（SRT / VTT），复用已有转写
-./attest review                  # 逐条复核（TUI）
+./attest review                  # 逐条复核（TUI）；A 键跳过同类，显示原文上下文
 ./attest panel                   # 任务面板（TUI）
 ./attest test                    # 跑测试
 ```
