@@ -22,3 +22,8 @@ archive/
 # 逆向（本项目用不到，保留模板习惯）
 samples/
 dumps/
+
+# 打包中间产物
+*.spec
+build/
+dist/
