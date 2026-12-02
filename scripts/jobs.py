@@ -20,7 +20,7 @@ NO_WINDOW = 0x08000000 if IS_WIN else 0
 
 # 已知任务：按命令行片段匹配用途
 # 进程命令行里出现这些片段就认为与项目相关（改名后新旧都要认）
-TRACK_HINTS = ("/attest", "attest\\", "attest-dev", "downstream")
+TRACK_HINTS = ("/attest", "attest\\", "attest", "downstream")
 
 
 def tracked(blob):

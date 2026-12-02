@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]  # attest-dev
+ROOT = Path(__file__).resolve().parents[2]  # attest
 
 
 def _load_env():

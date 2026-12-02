@@ -13,7 +13,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]  # attest-dev
+ROOT = Path(__file__).resolve().parents[1]  # attest
 DEFAULT_DOCX = ROOT / "out" / "prepared" / "docx" / "T教画线.docx"
 DEFAULT_OUT = ROOT / "out" / "ocr_tjiao"
 

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import xlrd
 
-ROOT = Path(__file__).resolve().parents[2]  # attest-dev
+ROOT = Path(__file__).resolve().parents[2]  # attest
 DEFAULT_IN = ROOT.parents[1] / "raw" / "02_常辉课程" / "交易记录"
 DEFAULT_OUT = ROOT / "out" / "xls"
 
