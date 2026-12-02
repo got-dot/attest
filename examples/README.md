@@ -1,13 +1,27 @@
-# examples
+# 示例素材（全部为合成内容）
 
-A tiny **synthetic** corpus so you can smoke-test the pipeline without any real
-course material.
+本目录的数据由脚本生成，**不含任何真实课程、真实人物或真实业务信息**，仅用于让你在不准备素材的情况下跑通流水线。
+
+| 目录 | 内容 | 演示什么 |
+|---|---|---|
+| `raw/01_demo/` | 3 个纯文本课程笔记（园艺浇水示例） | 文档提取、分类、检索 |
+| `raw/02_contract/` | 3 页扫描风格 PDF（虚构服务合同） | **OCR 路径**（图片型 PDF → 文字 + 页码定位） |
+| `raw/03_meeting/` | 一次虚构项目会的文字记录 | 时间戳定位、数字核对、待办提取 |
+
+## 跑一遍
 
 ```bash
-python -m scripts.doc_extract --in examples/raw --out /tmp/demo_out
-python -m scripts.quote_index --build --db /tmp/demo_out/quotes.db
+# 1. 文档提取（PDF 会走 OCR，约 10 秒/页）
+./attest docs --in examples/raw
+
+# 2. 只看结果
+./attest status
+cat out/doc_text/misc/*.json | head -40
 ```
 
-The text is invented for testing; it is not copied from any paid course.
+## 想验证"能不能定位回原文"
 
-示例语料为合成文本，不含任何真实课程内容。
+合同 PDF 的每条文字都带页码（`p1`/`p2`/`p3`）。会议记录带 `[mm:ss]` 时间点。
+这两样正好对应 attest 的两种定位方式：**页码**和**时间戳**。
+
+> 注意：`01_demo` 里的"浇水"内容与 `02/03` 的"合同/会议"内容互不相关，是为了演示"同一套工具、不同领域"，不是同一批corpus。
