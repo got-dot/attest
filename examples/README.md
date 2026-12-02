@@ -9,3 +9,5 @@ python -m scripts.quote_index --build --db /tmp/demo_out/quotes.db
 ```
 
 The text is invented for testing; it is not copied from any paid course.
+
+示例语料为合成文本，不含任何真实课程内容。
