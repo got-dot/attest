@@ -1,4 +1,4 @@
-# 打一个可双击的单文件程序（Windows）。
+﻿# 打一个可双击的单文件程序（Windows）。
 # 用法：powershell -ExecutionPolicy Bypass -File build_binary.ps1
 # 产物：dist\attest.exe（单文件）。模型不打包，首次运行自动下载。
 $ErrorActionPreference = "Stop"
@@ -13,7 +13,7 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 
 & $py -m pip install -q pyinstaller
 
-# 2) 参数：全部子模块自动收集，新增脚本不会漏
+# 2) 参数：子模块清单交给 Python 生成（避免 PowerShell 处理路径的坑）
 $pyArgs = @(
   "-m", "PyInstaller",
   "--onefile",
@@ -34,13 +34,10 @@ $pyArgs = @(
   "--noconfirm"
 )
 
-Get-ChildItem scripts\*.py | ForEach-Object {
-  $pyArgs += @("--hidden-import", "scripts.$($_.BaseName)")
-}
-Get-ChildItem src -Recurse -Filter *.py | Where-Object { $_.Name -ne "__init__.py" } | ForEach-Object {
-  $rel = (Resolve-Path -Relative $_.FullName) -replace "^\.\\", "" -replace "\\", "." -replace "\.py$", ""
-  if ($rel) { $pyArgs += @("--hidden-import", $rel) }
-}
+$listFile = Join-Path $PSScriptRoot ".hidden_mods.txt"
+& $py -c "import pathlib,sys; files=[p for p in pathlib.Path('.').rglob('*.py') if p.parts[0] in ('src','scripts') and p.name != '__init__.py']; sys.stdout.write(chr(10).join(str(p.with_suffix('')) .replace('/', '.').replace(chr(92), '.') for p in files))" | Set-Content -Encoding Ascii $listFile
+Get-Content $listFile | Where-Object { $_ } | ForEach-Object { $pyArgs += @("--hidden-import", $_) }
+Remove-Item $listFile -ErrorAction SilentlyContinue
 $pyArgs += "scripts\cli.py"
 
 # 3) 打包
