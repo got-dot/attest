@@ -34,4 +34,4 @@ panel:
 
 publish:
 	bash scripts/publish.sh
-	cd ../attest && git push origin main
+	cd ../_publish/attest && git branch -M main && git push origin main
