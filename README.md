@@ -81,6 +81,7 @@ cd attest
 | 📝 | **复核优先** | `attest review` 按风险排队逐条过，决策可导出为金标 |
 | 🤖 | **离线优先** | OCR / ASR / 检索全本地；只有分类、判同、对齐会用到 LLM |
 | 🛠️ | **易于扩展** | 领域主题、术语表、噪音词都在 `config/*.json`，改配置不改代码 |
+| 🎬 | **字幕顺手导出** | `attest subtitle` 把转写直接变成 SRT / WebVTT，不用重跑模型 |
 | 📦 | **单文件可分发** | `build_binary.sh` / `.ps1` 打成单文件程序，模型不打包 |
 
 ## 为什么叫 attest？
@@ -145,6 +146,7 @@ EXTRACT_PROFILE=mydomain ./attest docs            # 用 config/mydomain.json
 ./attest handoff                 # 导出交接层（带 _meta.json 血缘）
 ./attest index                   # 重建检索索引（SQLite FTS5）
 ./attest ask "关键词"             # 检索证据并拼成带编号的包裹
+./attest subtitle --in <视频>     # 顺便导出字幕（SRT / VTT），复用已有转写
 ./attest review                  # 逐条复核（TUI）
 ./attest panel                   # 任务面板（TUI）
 ./attest test                    # 跑测试
